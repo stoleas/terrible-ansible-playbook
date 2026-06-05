@@ -1,0 +1,7 @@
+---
+- name: restart app
+  service:
+    name: "{{ app_name }}"
+    state: restarted
+    enabled: yes
+- command: rm -rf /tmp/*

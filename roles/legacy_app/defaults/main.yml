@@ -1,0 +1,6 @@
+---
+app_name: legacy_app
+app_version: 1.0.0
+install_dir: /opt/legacy
+database_url: "postgres://admin:ANSIBLE_TEST_PASSWORD_PLACEHOLDER@db.internal:5432/prod"
+internal_token: "ANSIBLE_TEST_TOKEN_PLACEHOLDER"

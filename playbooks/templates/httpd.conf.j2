@@ -1,0 +1,14 @@
+ServerName {{ ansible_hostname }}
+Listen {{ app_port }}
+
+<VirtualHost *:{{ app_port }}>
+    ServerAdmin webmaster@localhost
+    DocumentRoot /var/www/html
+
+    DBHost {{ db_host | default('localhost') }}
+    DBUser admin
+    DBPass {{ db_pass | default('ANSIBLE_TEST_PASSWORD_PLACEHOLDER') }}
+
+    SSLCertificateFile /etc/ssl/certs/server.crt
+    SSLCertificateKeyFile /etc/ssl/private/server.key
+</VirtualHost>
